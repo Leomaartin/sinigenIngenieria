@@ -47,7 +47,7 @@ export default function Carousel() {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <div className="relative h-[230px] sm:h-[260px] w-full overflow-hidden">
+      <div className="relative h-[300px] sm:h-[420px] w-full overflow-hidden">
         {/* Pista deslizante de imágenes */}
         <div
           className="flex h-full w-full transition-transform duration-700 ease-in-out"
@@ -61,24 +61,24 @@ export default function Carousel() {
                 fill
                 priority={idx === 0}
                 unoptimized
-                className="object-cover object-center opacity-50"
+                className="object-cover object-center"
               />
             </div>
           ))}
         </div>
 
         {/* Degradado lateral oscuro para legibilidad */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/70 to-slate-950/35" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent" />
 
         {/* Contenido principal superpuesto */}
-        <div className="pointer-events-none absolute inset-0 flex items-center">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end pb-9 sm:pb-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 w-full">
-            <div className="max-w-2xl space-y-3">
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+            <div className="max-w-2xl space-y-2">
+              <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-[1.12] drop-shadow">
                 {hero.titulo}{" "}
                 <span className="text-sky-400">{hero.tituloDestacado}</span>
               </h1>
-              <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
+              <p className="text-xs sm:text-base text-slate-100 leading-relaxed max-w-xl drop-shadow line-clamp-2 sm:line-clamp-none">
                 {hero.subtitulo}
               </p>
             </div>

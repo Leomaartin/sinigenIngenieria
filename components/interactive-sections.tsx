@@ -61,9 +61,7 @@ export default function InteractiveSections() {
     const fetchProductsFromDb = async () => {
       setIsLoadingSearch(true);
       try {
-        const url = searchQuery.trim()
-          ? `/api/productos?nombre=${encodeURIComponent(searchQuery.trim())}`
-          : `/api/productos`;
+        const url = `/api/productos`;
         const res = await fetch(url);
         const json = await res.json();
 
@@ -129,7 +127,24 @@ export default function InteractiveSections() {
       isCancelled = true;
       clearTimeout(timer);
     };
-  }, [searchQuery]);
+  }, []);
+
+  const normalizeText = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+
+  const visibleProducts = productsList.filter((p) => {
+    const q = normalizeText(searchQuery);
+    if (!q) return true;
+    return q
+      .split(/\s+/)
+      .every((word) =>
+        normalizeText(`${p.name} ${p.category || ""} ${p.material || ""} ${p.thickness || ""}`).includes(word)
+      );
+  });
 
   const switchSection = (next: SectionType, hash?: string) => {
     if (next === activeSection) return;
@@ -269,7 +284,7 @@ export default function InteractiveSections() {
                 )}
               </div>
 
-              {productsList.length === 0 && !isLoadingSearch ? (
+              {visibleProducts.length === 0 && !isLoadingSearch ? (
                 <div className="py-14 text-center bg-white rounded-2xl border border-slate-200 p-8 max-w-md mx-auto">
                   <p className="text-sm font-semibold text-slate-900">
                     {site.productos.textoSinResultados}
@@ -284,7 +299,7 @@ export default function InteractiveSections() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {productsList.map((product) => (
+                  {visibleProducts.map((product) => (
                     <Link
                       key={product.id}
                       href={`/detalle?id=${product.id}`}
@@ -312,6 +327,17 @@ export default function InteractiveSections() {
                             ARS
                           </span>
                         </span>
+                        <p
+                          className={`mt-1 text-xs font-semibold ${
+                            product.cantidad > 0 ? "text-emerald-600" : "text-red-600"
+                          }`}
+                        >
+                          {product.cantidad > 0
+                            ? `${product.cantidad} ${
+                                product.cantidad === 1 ? "unidad disponible" : "unidades disponibles"
+                              }`
+                            : "Sin stock"}
+                        </p>
                       </div>
                     </Link>
                   ))}

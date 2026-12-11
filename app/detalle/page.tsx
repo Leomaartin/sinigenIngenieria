@@ -291,7 +291,9 @@ function DetalleContent() {
                   />
                   <span>
                     {product.cantidad > 0
-                      ? `Stock disponible: ${product.cantidad} u.`
+                      ? `${product.cantidad} ${
+                          product.cantidad === 1 ? "unidad disponible" : "unidades disponibles"
+                        }`
                       : "Sin stock disponible"}
                   </span>
                 </div>

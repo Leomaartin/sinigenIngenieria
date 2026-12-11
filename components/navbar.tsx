@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ShoppingCart,
-  Bell,
+  Crown,
   Menu,
   X,
   Package,
@@ -178,7 +178,7 @@ export default function Navbar() {
               title="Panel de Administrador y Notificaciones"
               className="group relative flex h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 sm:px-3 text-slate-700 transition-all duration-200 hover:border-sky-300 hover:bg-white hover:text-sky-700 shadow-xs"
             >
-              <Bell className="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110" />
+              <Crown className="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110" />
               <span className="hidden sm:inline text-xs font-semibold">Admin</span>
               {unreadNotifications > 0 && (
                 <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-md shadow-red-600/40 animate-pulse">
@@ -220,9 +220,10 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={mobileMenuOpen}
-              className="flex sm:hidden h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50/80 text-slate-700 hover:border-sky-300 hover:bg-white hover:text-sky-700 transition cursor-pointer shadow-xs"
+              className="flex sm:hidden h-10 items-center justify-center gap-1.5 rounded-lg border border-sky-600 bg-sky-600 px-3 text-white hover:bg-sky-700 transition cursor-pointer shadow-xs"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <span className="text-xs font-bold">Menú</span>
             </button>
           </div>
         </div>
@@ -265,8 +266,8 @@ export default function Navbar() {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Módulos del sitio
+          <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wider text-sky-700">
+            Secciones del sitio
           </p>
 
           {modules.map((mod) => {
@@ -313,7 +314,7 @@ export default function Navbar() {
               className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-sky-50 hover:text-sky-700 transition"
             >
               <span className="flex items-center gap-3">
-                <Bell className="h-4 w-4 text-sky-600" />
+                <Crown className="h-4 w-4 text-sky-600" />
                 Panel de Administración
               </span>
               <span className="flex items-center gap-2">
@@ -342,3 +343,4 @@ export default function Navbar() {
     </>
   );
 }
+
