@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String?
+  email     String   @unique
+  gmail     String?
+  google_id String?  @unique
+  foto      String?
+  admin     Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pedidosCalculo        PedidoCalculoEstructura[]
+  pedidosPersonalizados PedidoPersonalizado[]
+  pedidosCorrientes     PedidoCorriente[]
+
+  @@map("usuarios")
+}
+
+model Producto {
+  id          Int      @id @default(autoincrement())
+  nombre      String
+  precio      Float    // Precio en Pesos Argentinos (ARS)
+  descripcion String   @default("") @db.Text
+  imagenes    String[] // URLs de imágenes del producto
+  cantidad    Int      @default(0) // Stock disponible
+  categoria   String   @default("Chapas y Cortes Estándar")
+  espesor     String?
+  material    String?
+  dimensiones String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("productos")
+}
+
+model PedidoCalculoEstructura {
+  id              Int      @id @default(autoincrement())
+  tipoEstructura  String   // Ej: "nave-galpon", "entrepiso", "escalera-pasarela", "soporte-torre", "maquinaria-tolva", "otro"
+  alcanceServicio String   // Ej: "memoria-sello", "calculo-planos", "integral", "verificacion"
+  ubicacionObra   String   // Ubicación geográfica para análisis de cargas CIRSOC (viento, nieve, sismo)
+  largo           String?  // Medida de largo / luz principal
+  ancho           String?  // Medida de ancho / profundidad
+  altura          String?  // Altura o carga estimada
+  descripcion     String   @db.Text
+  archivoPlano    String?  // Referencia / ruta al archivo o plano si se adjunta
+  nombreCliente   String
+  email           String
+  telefono        String
+  estado          String   @default("PENDIENTE") // PENDIENTE, EN_REVISION, PRESUPUESTADO, RECHAZADO, FINALIZADO
+
+  idUsuario       Int?
+  usuario         Usuario? @relation(fields: [idUsuario], references: [id])
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("pedidos_calculo_estructuras")
+}
+
+model PedidoPersonalizado {
+  id            Int      @id @default(autoincrement())
+  material      String   // Acero al carbono, Acero Inoxidable, Aluminio, Galvanizada, Antidesgaste
+  espesor       String   // Espesor en mm o calibre
+  detalle       String   @db.Text
+  archivoDxf    String?  // Referencia / ruta al archivo DXF/DWG si se adjunta
+  nombreCliente String
+  email         String
+  telefono      String?
+  estado        String   @default("PENDIENTE") // PENDIENTE, EN_REVISION, COTIZADO, EN_PRODUCCION, FINALIZADO
+
+  idUsuario     Int?
+  usuario       Usuario? @relation(fields: [idUsuario], references: [id])
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("pedidos_personalizados")
+}
+
+model PedidoCorriente {
+  id            Int      @id @default(autoincrement())
+  numeroOrden   String   @unique
+  nombreCliente String
+  cuitDni       String
+  email         String
+  telefono      String
+  direccion     String
+  tipoFactura   String   @default("A") // A | B
+  metodoPago    String   // transfer | card | cheque
+  metodoEnvio   String   // pickup | flete | expreso
+  items         Json     // [{ productId, nombre, cantidad, precioUnitario, acabado, subtotal }]
+  subtotal      Float
+  iva           Float
+  costoEnvio    Float    @default(0)
+  descuento     Float    @default(0)
+  total         Float    // Total final en ARS
+  estado        String   @default("PENDIENTE") // PENDIENTE, CONFIRMADO, EN_PREPARACION, DESPACHADO, FINALIZADO, CANCELADO
+
+  idUsuario     Int?
+  usuario       Usuario? @relation(fields: [idUsuario], references: [id])
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("pedidos_corrientes")
+}
+
+model ContenidoSitio {
+  id        Int      @id @default(autoincrement())
+  clave     String   @unique
+  datos     Json     // Textos, campos de formularios y datos de contacto editables desde el panel
+  updatedAt DateTime @updatedAt
+
+  @@map("contenido_sitio")
+}
+
+model NotificacionAdmin {
+  id           Int      @id @default(autoincrement())
+  tipo         String   // PLANO_A_MEDIDA | INGENIERIA | PEDIDO_CORRIENTE
+  titulo       String
+  mensaje      String   @db.Text
+  cliente      String
+  emailCliente String?
+  referenciaId Int
+  leida        Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@map("notificaciones_admin")
+}
